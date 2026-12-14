@@ -15,3 +15,8 @@ camunda:
       method: basic
       username: demo
       password: demo
+
+springdoc:
+  swagger-ui:
+    # ordena as seções do Swagger UI: Alerts, Demo, Readings
+    tags-sorter: alpha
