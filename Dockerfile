@@ -9,7 +9,7 @@ COPY src ./src
 RUN --mount=type=cache,target=/root/.m2 mvn -B -q package -DskipTests
 
 # runtime stage: only the JRE and the jar, the build tools stay behind
-FROM eclipse-temurin:21-jre
+FROM eclipse-temurin:24-jre
 RUN useradd --system --no-create-home saferoute
 WORKDIR /app
 COPY --from=build /build/target/saferoute-camunda-0.1.0.jar app.jar
