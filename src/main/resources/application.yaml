@@ -1,0 +1,17 @@
+server:
+  # Camunda already uses 8080 on the host
+  port: 8090
+
+spring:
+  application:
+    name: saferoute-camunda
+
+camunda:
+  client:
+    mode: self-managed
+    grpc-address: http://localhost:26500
+    rest-address: http://localhost:8080
+    auth:
+      method: basic
+      username: demo
+      password: demo
