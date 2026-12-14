@@ -30,10 +30,10 @@ public class AlertController {
 
     @Tag(name = "Alerts")
     @Operation(
-            summary = "Lista os alertas criados",
-            description = "Alertas salvos pelo worker create-alert. O store é em memória, "
-                    + "então a lista zera quando a aplicação reinicia.")
-    @ApiResponse(responseCode = "200", description = "Lista de alertas, vazia se nenhum foi criado")
+            summary = "Lists the alerts created",
+            description = "Alerts saved by the create-alert worker. The store is in memory, "
+                    + "so the list is empty again after a restart.")
+    @ApiResponse(responseCode = "200", description = "List of alerts, empty if none was created")
     @GetMapping("/alerts")
     public List<Alert> listAlerts() {
         return alertStore.findAll();
@@ -41,12 +41,12 @@ public class AlertController {
 
     @Tag(name = "Demo")
     @Operation(
-            summary = "Simula a queda do provedor de notificação",
-            description = "Só para demonstração. Com o canal fora, o worker create-alert falha, "
-                    + "tenta 3 vezes com 10 s de intervalo e o Camunda abre um incidente.")
+            summary = "Simulates the notification provider going down",
+            description = "Demo only. While the channel is down, the create-alert worker fails, "
+                    + "retries 3 times, 10 s apart, and Camunda opens an incident.")
     @ApiResponse(
             responseCode = "200",
-            description = "Canal marcado como indisponível",
+            description = "Channel marked as unavailable",
             content = @Content(examples = @ExampleObject(value = "{\"available\": false}")))
     @PostMapping("/notification-channel/outage")
     public Map<String, Boolean> startOutage() {
@@ -56,12 +56,12 @@ public class AlertController {
 
     @Tag(name = "Demo")
     @Operation(
-            summary = "Encerra a queda simulada do provedor",
-            description = "Só para demonstração. Depois disso, o incidente aberto no Operate "
-                    + "pode ser retentado e o alerta é criado.")
+            summary = "Ends the simulated provider outage",
+            description = "Demo only. After this, the incident open in Operate can be retried "
+                    + "and the alert is created.")
     @ApiResponse(
             responseCode = "200",
-            description = "Canal marcado como disponível",
+            description = "Channel marked as available",
             content = @Content(examples = @ExampleObject(value = "{\"available\": true}")))
     @DeleteMapping("/notification-channel/outage")
     public Map<String, Boolean> endOutage() {

@@ -34,15 +34,15 @@ public class ReadingController {
 
     @Tag(name = "Readings")
     @Operation(
-            summary = "Recebe uma leitura de temperatura",
-            description = "Inicia uma instância do processo sensor-alert-process. A leitura não é "
-                    + "validada aqui: leitura sem temperatura ou fora de -40 a 85 °C é rejeitada "
-                    + "pelo processo, não pela API. Alertas gerados aparecem em GET /api/alerts.")
+            summary = "Receives a temperature reading",
+            description = "Starts one instance of the sensor-alert-process. The reading is not "
+                    + "validated here: a reading without temperature, or outside -40 to 85 °C, is "
+                    + "rejected by the process, not by the API. Alerts show up in GET /api/alerts.")
     @ApiResponse(
             responseCode = "202",
-            description = "Leitura aceita, o resultado vem depois pelo processo",
+            description = "Reading accepted, the result comes later through the process",
             content = @Content(examples = @ExampleObject(value = "{\"processInstanceKey\": 2251799813685249}")))
-    @ApiResponse(responseCode = "400", description = "Corpo ausente ou JSON malformado")
+    @ApiResponse(responseCode = "400", description = "Missing body or malformed JSON")
     @PostMapping
     public ResponseEntity<Map<String, Object>> receiveReading(@RequestBody SensorReading reading) {
         ProcessInstanceEvent processInstance = camundaClient.newCreateInstanceCommand()
@@ -52,7 +52,6 @@ public class ReadingController {
                 .send()
                 .join();
 
-        // 202: the reading was accepted, the result comes later through the process
         return ResponseEntity.status(HttpStatus.ACCEPTED)
                 .body(Map.of("processInstanceKey", processInstance.getProcessInstanceKey()));
     }

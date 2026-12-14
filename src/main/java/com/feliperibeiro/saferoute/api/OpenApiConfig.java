@@ -13,7 +13,7 @@ public class OpenApiConfig {
         return new OpenAPI().info(new Info()
                 .title("SafeRoute on Camunda 8")
                 .version("0.1.0")
-                .description("Recebe leituras de temperatura de caminhões refrigerados, "
-                        + "cada leitura inicia uma instância do processo sensor-alert-process."));
+                .description("Receives temperature readings from refrigerated trucks. "
+                        + "Each reading starts one instance of the sensor-alert-process."));
     }
 }

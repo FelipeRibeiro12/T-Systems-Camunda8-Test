@@ -36,7 +36,6 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: "22"
-      # catches modeling mistakes (missing labels, dead ends, implicit splits) before they get deployed
       - run: npx --yes bpmnlint@12 src/main/resources/bpmn/*.bpmn
 
   e2e:
