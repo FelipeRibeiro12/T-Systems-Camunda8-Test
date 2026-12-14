@@ -8,6 +8,9 @@ updates:
       # the Camunda starter in use is the Spring Boot 3 one, a major bump breaks the app at startup
       - dependency-name: "org.springframework.boot:spring-boot-starter-parent"
         update-types: ["version-update:semver-major"]
+      # springdoc 3.x targets Spring Boot 4, stay on 2.x while the app runs Spring Boot 3
+      - dependency-name: "org.springdoc:springdoc-openapi-starter-webmvc-ui"
+        update-types: ["version-update:semver-major"]
   - package-ecosystem: github-actions
     directory: /
     schedule:
