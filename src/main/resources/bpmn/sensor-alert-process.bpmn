@@ -1,0 +1,165 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL"
+                  xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI"
+                  xmlns:dc="http://www.omg.org/spec/DD/20100524/DC"
+                  xmlns:di="http://www.omg.org/spec/DD/20100524/DI"
+                  xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                  xmlns:zeebe="http://camunda.org/schema/zeebe/1.0"
+                  xmlns:modeler="http://camunda.org/schema/modeler/1.0"
+                  id="Definitions_SensorAlert"
+                  targetNamespace="http://bpmn.io/schema/bpmn"
+                  exporter="Camunda Modeler"
+                  exporterVersion="5.40.0"
+                  modeler:executionPlatform="Camunda Cloud"
+                  modeler:executionPlatformVersion="8.10.0">
+
+  <bpmn:error id="Error_InvalidReading" name="Invalid reading" errorCode="INVALID_READING" />
+
+  <bpmn:process id="sensor-alert-process" name="Sensor reading check" isExecutable="true">
+
+    <bpmn:startEvent id="StartEvent_ReadingReceived" name="Sensor reading received">
+      <bpmn:outgoing>Flow_ToEvaluate</bpmn:outgoing>
+    </bpmn:startEvent>
+
+    <bpmn:serviceTask id="Task_EvaluateReading" name="Evaluate reading">
+      <bpmn:extensionElements>
+        <zeebe:taskDefinition type="evaluate-reading" retries="3" />
+      </bpmn:extensionElements>
+      <bpmn:incoming>Flow_ToEvaluate</bpmn:incoming>
+      <bpmn:outgoing>Flow_ToSeverity</bpmn:outgoing>
+    </bpmn:serviceTask>
+
+    <bpmn:boundaryEvent id="Event_InvalidReading" name="Invalid reading" attachedToRef="Task_EvaluateReading">
+      <bpmn:outgoing>Flow_ToRejected</bpmn:outgoing>
+      <bpmn:errorEventDefinition id="ErrorDefinition_InvalidReading" errorRef="Error_InvalidReading" />
+    </bpmn:boundaryEvent>
+
+    <bpmn:endEvent id="EndEvent_ReadingRejected" name="Reading rejected">
+      <bpmn:incoming>Flow_ToRejected</bpmn:incoming>
+    </bpmn:endEvent>
+
+    <bpmn:exclusiveGateway id="Gateway_Severity" name="Severity?" default="Flow_NeedsAlert">
+      <bpmn:incoming>Flow_ToSeverity</bpmn:incoming>
+      <bpmn:outgoing>Flow_Normal</bpmn:outgoing>
+      <bpmn:outgoing>Flow_NeedsAlert</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+
+    <bpmn:endEvent id="EndEvent_ReadingOk" name="Reading OK">
+      <bpmn:incoming>Flow_Normal</bpmn:incoming>
+    </bpmn:endEvent>
+
+    <bpmn:serviceTask id="Task_CreateAlert" name="Create alert">
+      <bpmn:extensionElements>
+        <zeebe:taskDefinition type="create-alert" retries="3" />
+      </bpmn:extensionElements>
+      <bpmn:incoming>Flow_NeedsAlert</bpmn:incoming>
+      <bpmn:outgoing>Flow_ToAlertCreated</bpmn:outgoing>
+    </bpmn:serviceTask>
+
+    <bpmn:endEvent id="EndEvent_AlertCreated" name="Alert created">
+      <bpmn:incoming>Flow_ToAlertCreated</bpmn:incoming>
+    </bpmn:endEvent>
+
+    <bpmn:sequenceFlow id="Flow_ToEvaluate" sourceRef="StartEvent_ReadingReceived" targetRef="Task_EvaluateReading" />
+    <bpmn:sequenceFlow id="Flow_ToSeverity" sourceRef="Task_EvaluateReading" targetRef="Gateway_Severity" />
+    <bpmn:sequenceFlow id="Flow_ToRejected" sourceRef="Event_InvalidReading" targetRef="EndEvent_ReadingRejected" />
+    <bpmn:sequenceFlow id="Flow_Normal" name="Normal" sourceRef="Gateway_Severity" targetRef="EndEvent_ReadingOk">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">=severity = "NORMAL"</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_NeedsAlert" name="Warning or critical" sourceRef="Gateway_Severity" targetRef="Task_CreateAlert" />
+    <bpmn:sequenceFlow id="Flow_ToAlertCreated" sourceRef="Task_CreateAlert" targetRef="EndEvent_AlertCreated" />
+  </bpmn:process>
+
+  <bpmndi:BPMNDiagram id="BPMNDiagram_SensorAlert">
+    <bpmndi:BPMNPlane id="BPMNPlane_SensorAlert" bpmnElement="sensor-alert-process">
+
+      <bpmndi:BPMNShape id="StartEvent_ReadingReceived_di" bpmnElement="StartEvent_ReadingReceived">
+        <dc:Bounds x="152" y="182" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="128" y="225" width="84" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+
+      <bpmndi:BPMNShape id="Task_EvaluateReading_di" bpmnElement="Task_EvaluateReading">
+        <dc:Bounds x="240" y="160" width="100" height="80" />
+      </bpmndi:BPMNShape>
+
+      <bpmndi:BPMNShape id="Gateway_Severity_di" bpmnElement="Gateway_Severity" isMarkerVisible="true">
+        <dc:Bounds x="395" y="175" width="50" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="396" y="232" width="48" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+
+      <bpmndi:BPMNShape id="EndEvent_ReadingOk_di" bpmnElement="EndEvent_ReadingOk">
+        <dc:Bounds x="592" y="82" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="581" y="125" width="58" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+
+      <bpmndi:BPMNShape id="Task_CreateAlert_di" bpmnElement="Task_CreateAlert">
+        <dc:Bounds x="560" y="160" width="100" height="80" />
+      </bpmndi:BPMNShape>
+
+      <bpmndi:BPMNShape id="EndEvent_AlertCreated_di" bpmnElement="EndEvent_AlertCreated">
+        <dc:Bounds x="722" y="182" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="708" y="225" width="64" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+
+      <bpmndi:BPMNShape id="EndEvent_ReadingRejected_di" bpmnElement="EndEvent_ReadingRejected">
+        <dc:Bounds x="272" y="322" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="249" y="365" width="82" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+
+      <bpmndi:BPMNShape id="Event_InvalidReading_di" bpmnElement="Event_InvalidReading">
+        <dc:Bounds x="272" y="222" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="312" y="263" width="74" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+
+      <bpmndi:BPMNEdge id="Flow_ToEvaluate_di" bpmnElement="Flow_ToEvaluate">
+        <di:waypoint x="188" y="200" />
+        <di:waypoint x="240" y="200" />
+      </bpmndi:BPMNEdge>
+
+      <bpmndi:BPMNEdge id="Flow_ToSeverity_di" bpmnElement="Flow_ToSeverity">
+        <di:waypoint x="340" y="200" />
+        <di:waypoint x="395" y="200" />
+      </bpmndi:BPMNEdge>
+
+      <bpmndi:BPMNEdge id="Flow_ToRejected_di" bpmnElement="Flow_ToRejected">
+        <di:waypoint x="290" y="258" />
+        <di:waypoint x="290" y="322" />
+      </bpmndi:BPMNEdge>
+
+      <bpmndi:BPMNEdge id="Flow_Normal_di" bpmnElement="Flow_Normal">
+        <di:waypoint x="420" y="175" />
+        <di:waypoint x="420" y="100" />
+        <di:waypoint x="592" y="100" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="488" y="83" width="37" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+
+      <bpmndi:BPMNEdge id="Flow_NeedsAlert_di" bpmnElement="Flow_NeedsAlert">
+        <di:waypoint x="445" y="200" />
+        <di:waypoint x="560" y="200" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="466" y="170" width="70" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+
+      <bpmndi:BPMNEdge id="Flow_ToAlertCreated_di" bpmnElement="Flow_ToAlertCreated">
+        <di:waypoint x="660" y="200" />
+        <di:waypoint x="722" y="200" />
+      </bpmndi:BPMNEdge>
+
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>
