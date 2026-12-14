@@ -4,6 +4,10 @@ updates:
     directory: /
     schedule:
       interval: weekly
+    ignore:
+      # the Camunda starter in use is the Spring Boot 3 one, a major bump breaks the app at startup
+      - dependency-name: "org.springframework.boot:spring-boot-starter-parent"
+        update-types: ["version-update:semver-major"]
   - package-ecosystem: github-actions
     directory: /
     schedule:
@@ -12,3 +16,9 @@ updates:
     directory: /
     schedule:
       interval: weekly
+    ignore:
+      # stay on the Java 21 LTS used in pom.xml, the non-LTS tags are not wanted
+      - dependency-name: "eclipse-temurin"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "maven"
+        update-types: ["version-update:semver-major"]
