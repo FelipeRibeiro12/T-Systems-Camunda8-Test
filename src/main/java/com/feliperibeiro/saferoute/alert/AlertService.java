@@ -2,6 +2,7 @@ package com.feliperibeiro.saferoute.alert;
 
 import java.time.Clock;
 import java.time.Instant;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 @Service
@@ -11,6 +12,8 @@ public class AlertService {
     private final NotificationChannel notificationChannel;
     private final Clock clock;
 
+    // with two constructors Spring needs to be told which one to use, otherwise it looks for a default one and fails
+    @Autowired
     public AlertService(AlertStore alertStore, NotificationChannel notificationChannel) {
         this(alertStore, notificationChannel, Clock.systemUTC());
     }
