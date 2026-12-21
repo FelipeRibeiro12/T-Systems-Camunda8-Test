@@ -20,7 +20,7 @@
     <properties>
         <java.version>21</java.version>
         <!-- same version as the camunda/camunda image in docker-compose.yaml -->
-        <camunda.version>8.10.13</camunda.version>
+        <camunda.version>8.10.14</camunda.version>
     </properties>
 
     <dependencies>
